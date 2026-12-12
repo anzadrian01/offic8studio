@@ -32,5 +32,5 @@ A single image cannot reveal the back or hidden surfaces. The generator estimate
 - A successful GLB/FBX export does not guarantee Mixamo will accept or correctly rig the mesh.
 - Highly stylized anime proportions, oversized clothing, skirts, long hair, and accessories can confuse automatic joint detection.
 - A clean T-pose/A-pose reference and manual mesh inspection improve the odds, but cannot guarantee a successful auto-rig.
-- The Modly integration talks to the local API at `127.0.0.1:8765`. Modly must be installed and running separately. No paid cloud generation is required by this integration.
+- The Modly integration talks to its local loopback API. OFFIC8 Studio reads Modly's active port from `%APPDATA%\\Modly\\api-port` and can launch the standard Windows installation. Modly is installed separately; no paid cloud generation is required by this integration.
 - The AMD RX 580 is an older GPU generation and may not be supported by current Modly ROCm builds. CPU execution depends on the chosen model and can be extremely slow.
