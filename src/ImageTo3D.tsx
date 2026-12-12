@@ -197,7 +197,7 @@ export function ImageTo3D({ onNotice, onImport }: { onNotice: (message: string) 
         <button className="btn primary full" style={{marginTop:12}} disabled={!modlyReady||modlyBusy||!file||!modlyModel.trim()} onClick={()=>void generateWithModly()}>
           {modlyBusy ? 'Generating character locally…' : 'Generate character with Modly'}
         </button>
-        <p className="muted">Modly must be installed and running on this PC. This connects to its local API only; no image is sent to a cloud service. The RX 580 may not be supported by Modly's current AMD GPU path, so CPU fallback depends on the selected model and may be very slow.</p>
+        <p className="muted">Modly must be installed on this PC; OFFIC8 Studio can launch it and connect to its local API. No image is sent to a cloud service by this local bridge. The RX 580 may not be supported by Modly's current AMD GPU path, so CPU fallback depends on the selected model and may be very slow.</p>
       </section>
       <section className="panel-card">
         <h3><CheckCircle2 size={18}/> Mixamo preparation</h3>
