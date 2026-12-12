@@ -1,0 +1,70 @@
+name: OFFIC8 Studio Windows Installer
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-installer:
+    name: Build OFFIC8 Studio for Windows
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Prepare OFFIC8 application icon
+        shell: pwsh
+        run: |
+          python -m pip install --quiet pillow
+          @'
+          from PIL import Image, ImageDraw, ImageFont
+          from pathlib import Path
+          size = 256
+          image = Image.new("RGBA", (size, size), (20, 27, 37, 255))
+          draw = ImageDraw.Draw(image)
+          draw.rounded_rectangle((5, 5, 251, 251), radius=58, fill=(20, 27, 37, 255), outline=(220, 163, 108, 255), width=5)
+          draw.ellipse((35, 35, 205, 205), outline=(226, 170, 116, 255), width=24)
+          try:
+              font = ImageFont.truetype("arialbd.ttf", 122)
+          except OSError:
+              font = ImageFont.load_default()
+          box = draw.textbbox((0, 0), "8", font=font)
+          x = (size - (box[2] - box[0])) / 2 - box[0]
+          y = (size - (box[3] - box[1])) / 2 - box[1] - 2
+          draw.text((x, y), "8", font=font, fill=(244, 201, 149, 255), stroke_width=1)
+          draw.rounded_rectangle((55, 218, 201, 230), radius=6, fill=(201, 130, 80, 255))
+          Path("src-tauri/icons").mkdir(parents=True, exist_ok=True)
+          image.save("src-tauri/icons/icon.ico", format="ICO", sizes=[(16,16),(32,32),(48,48),(64,64),(128,128),(256,256)])
+          '@ | Set-Content -Encoding utf8 make_icon.py
+          python make_icon.py
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Build OFFIC8 Studio installers
+        run: npm run tauri build -- --bundles nsis,msi
+
+      - name: Upload Windows installers
+        uses: actions/upload-artifact@v4
+        with:
+          name: OFFIC8-Studio-Windows-Installers
+          path: |
+            src-tauri/target/release/bundle/nsis/*.exe
+            src-tauri/target/release/bundle/msi/*.msi
+          if-no-files-found: error
+          retention-days: 14
