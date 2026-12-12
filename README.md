@@ -29,7 +29,7 @@ For the Hunyuan3D 2 Mini extension, the model ID is `hunyuan3d-mini`. The app de
 
 ## Windows installer
 
-Every push to `main` and manual workflow dispatch builds Windows NSIS (`.exe`) and MSI (`.msi`) installers through GitHub Actions.
+Every push to `main` and manual workflow dispatch builds Windows NSIS (`.exe`) and MSI (`.msi`) installers, plus a portable app-only ZIP, through GitHub Actions. The portable ZIP does not contain Modly, Blender, Python runtimes, or AI model weights.
 
 1. Open the repository's **Actions** tab.
 2. Select **OFFIC8 Studio Windows Installer**.
