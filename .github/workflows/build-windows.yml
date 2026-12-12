@@ -59,6 +59,21 @@ jobs:
       - name: Build OFFIC8 Studio installers
         run: npm run tauri build -- --bundles nsis,msi
 
+      - name: Package portable app executable
+        shell: pwsh
+        run: |
+          $portable = "portable-output"
+          New-Item -ItemType Directory -Force $portable | Out-Null
+          Copy-Item "src-tauri/target/release/offic8-studio.exe" "$portable/OFFIC8-Studio.exe"
+          Copy-Item "public/offic8-mark.svg" "$portable/OFFIC8-Mark.svg"
+          @"
+          OFFIC8 Studio Portable
+          Run OFFIC8-Studio.exe on Windows with Microsoft WebView2 Runtime installed.
+          This portable app package does not include Modly, Python environments, Blender, or AI model weights.
+          Install Modly separately and use Image to 3D > Launch / connect Modly.
+          "@ | Set-Content -Encoding utf8 "$portable/README.txt"
+          Compress-Archive -Path "$portable/*" -DestinationPath "OFFIC8-Studio-Portable.zip" -Force
+
       - name: Upload Windows installers
         uses: actions/upload-artifact@v4
         with:
@@ -66,5 +81,13 @@ jobs:
           path: |
             src-tauri/target/release/bundle/nsis/*.exe
             src-tauri/target/release/bundle/msi/*.msi
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload portable app
+        uses: actions/upload-artifact@v4
+        with:
+          name: OFFIC8-Studio-Portable
+          path: OFFIC8-Studio-Portable.zip
           if-no-files-found: error
           retention-days: 14
