@@ -112,7 +112,7 @@ export function ImageTo3D({ onNotice, onImport }: { onNotice: (message: string) 
         <h3><Cpu size={18}/> Local generation · Free</h3>
         <div className="detail-row"><span>Local engine</span><b>{enginePath?'Detected':'Not installed'}</b></div>
         {enginePath ? <p className="muted"><CheckCircle2 size={14}/> {enginePath}</p> : <div className="credential-error" style={{padding:12,borderRadius:8,whiteSpace:'pre-wrap'}}><AlertTriangle size={16}/> {engineError}</div>}
-        <p className="muted">CharaStudio uses Modelado's local TripoSR pipeline through DirectML on compatible AMD GPUs, with CPU fallback. The first run downloads the model files. Your photo is processed locally.</p>
+        <p className="muted">CharaStudio uses Modelado's local TripoSR pipeline through DirectML on compatible AMD GPUs, with CPU fallback. The first run downloads the model files (about 1 GB on the standard GPU path). Open Modelado once and accept its model licence terms if prompted. Your photo is processed locally.</p>
         <div className="detail-row"><span>Compute mode</span><b>Automatic (AMD GPU → CPU fallback)</b></div>
         <label className="field-label">Compute preference</label>
         <select value={provider} onChange={e=>setProvider(e.target.value)}>
