@@ -10,7 +10,7 @@ import {Upload,FolderOpen,Save,Settings,Box,SlidersHorizontal,Smile,Eye,Activity
 type Tab='workspace'|'rig'|'expressions'|'motion'|'assistant'|'settings';
 type Project={name:string,created:string,modelName:string};
 const initialProject:Project={name:'Untitled Character',created:new Date().toLocaleDateString(),modelName:'No model loaded'};
-function Stage({onLoaded,importFile,exportRequest,onExportStatus}:{onLoaded:(name:string)=>void,importFile:File|null,exportRequest:{format:string;token:number}|null,onExportStatus:(message:string)=>void,exportName:string,motion:string}) {
+function Stage({onLoaded,importFile,exportRequest,onExportStatus,exportName,motion}:{onLoaded:(name:string)=>void,importFile:File|null,exportRequest:{format:string;token:number}|null,onExportStatus:(message:string)=>void,exportName:string,motion:string}) {
  const mount=useRef<HTMLDivElement>(null), sceneRef=useRef<THREE.Scene | undefined>(undefined), rendererRef=useRef<THREE.WebGLRenderer | undefined>(undefined), mixer=useRef<THREE.AnimationMixer|null>(null), vrmRef=useRef<VRM|null>(null), modelRef=useRef<THREE.Object3D|null>(null), placeholderRef=useRef<THREE.Group|null>(null), controlsRef=useRef<OrbitControls|null>(null);
  const [status,setStatus]=useState('Ready for a VRM or glTF model'); const motionRef=useRef(motion); useEffect(()=>{motionRef.current=motion},[motion]);
  useEffect(()=>{if(!mount.current)return;const scene=new THREE.Scene();scene.background=new THREE.Color('#11151c');scene.fog=new THREE.Fog('#11151c',8,22);
