@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "CharaStudio",
+  "productName": "OFFIC8 Studio",
   "version": "0.1.0",
-  "identifier": "com.charastudio.desktop",
+  "identifier": "com.offic8.studio",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://127.0.0.1:5173",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "CharaStudio",
+        "title": "OFFIC8 Studio",
         "width": 1440,
         "height": 900,
         "minWidth": 1024,
@@ -31,14 +31,17 @@
   },
   "bundle": {
     "active": true,
-    "targets": "all",
+    "targets": [
+      "nsis",
+      "msi"
+    ],
     "icon": [
       "icons/icon.ico"
     ],
-    "publisher": "Jhaim’s Cafe & Business Solutions",
-    "shortDescription": "Local 3D character creation and animation studio",
-    "longDescription": "CharaStudio is a local-first desktop workspace for 3D character creation, rigging, animation, and AI-assisted design. Technology and development by OFFIC8.",
-    "copyright": "© 2026 Jhaim’s Cafe & Business Solutions. Technology & Development: OFFIC8.",
+    "publisher": "OFFIC8",
+    "shortDescription": "Local AI-powered 3D character creation studio",
+    "longDescription": "OFFIC8 Studio is a local-first desktop workspace for AI-assisted 3D character generation, mesh processing, Blender export, and Mixamo preparation.",
+    "copyright": "© 2026 OFFIC8. All rights reserved.",
     "category": "GraphicsAndDesign"
   }
 }
