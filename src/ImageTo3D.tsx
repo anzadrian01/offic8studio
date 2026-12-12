@@ -53,7 +53,7 @@ export function ImageTo3D({ onNotice, onImport }: { onNotice: (message: string) 
     try {
       const imageBase64 = await fileToBase64(file);
       setLocalMessage('Generating locally. This may take a while on this PC; keep CharaStudio open.');
-      const outputPath = await invoke<string>('local3d_generate', { imageBase64, provider });
+      const outputPath = await invoke<string>('local3d_generate', { imageBase64, imageMime: file.type, provider });
       setLocalOutput(outputPath);
       setLocalMessage('Local generation complete. Loading the GLB into the CharaStudio workspace…');
       const response = await fetch(convertFileSrc(outputPath));
