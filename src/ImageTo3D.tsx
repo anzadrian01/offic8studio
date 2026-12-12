@@ -22,7 +22,7 @@ export function ImageTo3D({ onNotice }: { onNotice: (message: string) => void })
   }
   async function generate(){
     if(!file) {setMessage('Choose a JPG, PNG, or WEBP reference image.');return}
-    if(file.size>6*1024*1024){setMessage('Image must be 6 MB or smaller.');return}
+    if(file.size>4.5*1024*1024){setMessage('Image must be 4.5 MB or smaller.');return}
     setBusy(true);setResult(null);setJobId('');
     try{
       const dataUrl=await new Promise<string>((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error('Could not read image'));reader.readAsDataURL(file)});
@@ -55,7 +55,7 @@ export function ImageTo3D({ onNotice }: { onNotice: (message: string) => void })
         <p className="muted">Your Tencent account must have Hunyuan 3D service activated and the required API permissions.</p>
       </section>
       <section className="panel-card"><h3>Generate a 3D model</h3>
-        <label className="field-label">Reference image · JPG / PNG / WEBP · up to 6 MB</label>
+        <label className="field-label">Reference image · JPG / PNG / WEBP · up to 4.5 MB</label>
         <label className="upload-box"><Image size={22}/><b>{file?.name||'Choose reference image'}</b><small>{file?Math.round(file.size/1024)+' KB':'Single character or object, preferably clear front view'}</small><input type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>setFile(e.target.files?.[0]||null)}/></label>
         <label className="field-label">Output format</label><select value={format} onChange={e=>setFormat(e.target.value)}><option>GLB</option><option>FBX</option><option>OBJ</option><option>STL</option><option>USDZ</option></select>
         <label className="toggle-row"><span>Enable PBR textures</span><input type="checkbox" checked={pbr} onChange={e=>setPbr(e.target.checked)}/></label>
