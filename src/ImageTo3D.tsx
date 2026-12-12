@@ -16,6 +16,10 @@ async function fileToBase64(file: File): Promise<string> {
 
 export function ImageTo3D({ onNotice, onImport }: { onNotice: (message: string) => void; onImport: (file: File) => void }) {
   const [enginePath, setEnginePath] = useState('');
+  const [modlyReady, setModlyReady] = useState(false);
+  const [modlyModel, setModlyModel] = useState('sf3d');
+  const [modlyBusy, setModlyBusy] = useState(false);
+  const [modlyMessage, setModlyMessage] = useState('Optional local Modly service is not connected.');
   const [engineError, setEngineError] = useState('');
   const [provider, setProvider] = useState('auto');
   const [file, setFile] = useState<File | null>(null);
@@ -41,7 +45,41 @@ export function ImageTo3D({ onNotice, onImport }: { onNotice: (message: string) 
       setLocalMessage('Local engine detected. Your reference image stays on this PC.');
     } catch (e) { setEnginePath(''); setEngineError(String(e)); setLocalMessage('Install the free local engine, then refresh detection.'); }
   }
+  async function detectModly() {
+    try {
+      const message = await invoke<string>('modly_status');
+      setModlyReady(true);
+      setModlyMessage(message);
+    } catch (e) {
+      setModlyReady(false);
+      setModlyMessage(String(e));
+    }
+  }
+
+  async function generateWithModly() {
+    if (!file) { setModlyMessage('Choose a full-body character reference image first.'); return; }
+    if (file.size > 15 * 1024 * 1024) { setModlyMessage('Image must be 15 MB or smaller.'); return; }
+    setModlyBusy(true);
+    setModlyMessage('Submitting character reference to your local Modly service…');
+    try {
+      const imageBase64 = await fileToBase64(file);
+      setModlyMessage('Generating locally in Modly. This can take several minutes; keep both apps open.');
+      const outputPath = await invoke<string>('modly_generate', { imageBase64, imageMime: file.type, modelId: modlyModel });
+      const response = await fetch(convertFileSrc(outputPath));
+      if (!response.ok) throw new Error('Modly generated the GLB, but CharaStudio could not load it.');
+      const blob = await response.blob();
+      const generated = new File([blob], outputPath.split(/[\\/]/).pop() || 'Mixamo-Character.glb', { type: 'model/gltf-binary' });
+      onImport(generated);
+      setModlyMessage('Generated GLB imported. It is an unrigged mesh; use the Mixamo auto-rigger after checking its pose and silhouette.');
+      onNotice('Modly character generation completed and imported.');
+    } catch (e) {
+      setModlyMessage('Modly generation failed: ' + String(e));
+      onNotice('Modly generation failed: ' + String(e));
+    } finally { setModlyBusy(false); }
+  }
+
   useEffect(() => {
+    void detectModly();
     void detectEngine();
     void invoke<boolean>('hunyuan_credential_status').then(setConfigured).catch(()=>setConfigured(false));
   }, []);
@@ -136,6 +174,28 @@ export function ImageTo3D({ onNotice, onImport }: { onNotice: (message: string) 
         <h3>Local generation status</h3>
         <p className="muted">{localMessage}</p>
         {localOutput&&<div className="detail-row"><span>Saved GLB</span><b>{localOutput}</b></div>}
+      </section>
+      <section className="panel-card">
+        <h3><Cpu size={18}/> Character generation · Modly local</h3>
+        <div className="detail-row"><span>Modly service</span><b>{modlyReady ? 'Connected' : 'Not running'}</b></div>
+        <p className="muted">{modlyMessage}</p>
+        <label className="field-label">Modly model ID</label>
+        <input value={modlyModel} onChange={e=>setModlyModel(e.target.value)} placeholder="sf3d"/>
+        <div style={{display:'flex',gap:8,flexWrap:'wrap',marginTop:10}}>
+          <button className="btn outline" onClick={()=>void detectModly()}><RefreshCw size={14}/> Check Modly connection</button>
+          <a className="btn outline" href="https://github.com/lightningpixel/modly/releases/latest" target="_blank" rel="noreferrer">Get Modly</a>
+        </div>
+        <button className="btn primary full" style={{marginTop:12}} disabled={!modlyReady||modlyBusy||!file||!modlyModel.trim()} onClick={()=>void generateWithModly()}>
+          {modlyBusy ? 'Generating character locally…' : 'Generate character with Modly'}
+        </button>
+        <p className="muted">Modly must be installed and running on this PC. This connects to its local API only; no image is sent to a cloud service. The RX 580 may not be supported by Modly's current AMD GPU path, so CPU fallback depends on the selected model and may be very slow.</p>
+      </section>
+      <section className="panel-card">
+        <h3><CheckCircle2 size={18}/> Mixamo preparation</h3>
+        <p className="muted">For the best auto-rig result, use a single full-body front view in a neutral A-pose or T-pose, with both arms and legs clearly separated from the torso, hands and feet visible, and a plain background. Avoid props, capes, crossed limbs, and cropped joints.</p>
+        <div className="detail-row"><span>Generation output</span><b>Unrigged GLB mesh</b></div>
+        <div className="detail-row"><span>Next step</span><b>Blender FBX → Mixamo Auto-Rigger</b></div>
+        <p className="muted">Image-to-3D cannot guarantee a Mixamo-compatible mesh. Check for fused limbs, missing fingers, holes, and hidden geometry before uploading. Mixamo performs the skeleton creation; CharaStudio's FBX export only converts the mesh and does not rig it.</p>
       </section>
       <section className="panel-card">
         <h3><Cloud size={18}/> Optional paid cloud provider</h3>
