@@ -2,7 +2,7 @@
 name = "charastudio"
 version = "0.1.0"
 description = "Local-first 3D character creation studio"
-authors = ["CharaStudio"]
+authors = ["Jhaim’s Cafe & Business Solutions", "OFFIC8"]
 edition = "2021"
 
 [lib]
