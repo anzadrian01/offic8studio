@@ -1,12 +1,12 @@
 [package]
-name = "charastudio"
+name = "offic8-studio"
 version = "0.1.0"
-description = "Local-first 3D character creation studio"
-authors = ["Jhaim’s Cafe & Business Solutions", "OFFIC8"]
+description = "OFFIC8 Studio — local AI-powered 3D character creation and animation"
+authors = ["OFFIC8"]
 edition = "2021"
 
 [lib]
-name = "charastudio_lib"
+name = "offic8_studio_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
