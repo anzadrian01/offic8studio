@@ -70,3 +70,12 @@ Installer output is written under `src-tauri/target/release/bundle/`.
 ## Project safety
 
 This repository is an independent implementation. It does not include Charakuru source code, proprietary assets, character kits, or third-party copyrighted content. Third-party dependencies retain their own licenses.
+
+## Character generation and Mixamo workflow
+
+CharaStudio can connect to a running local [Modly](https://github.com/lightningpixel/modly) desktop service at `http://127.0.0.1:8765`. Start Modly first, then open CharaStudio → Image to 3D and use **Check Modly connection**. The integration submits the reference image to Modly's local API, polls the generation job, downloads its GLB into CharaStudio's app data folder, and imports it into the viewport. No cloud endpoint is used by this bridge.
+
+The Modly model ID is configurable in the UI. The default is `sf3d`; select an installed model ID from your Modly setup if that ID is unavailable. Modly's GPU backend compatibility varies by model and driver; on older AMD cards such as the RX 580, CPU fallback may be necessary and can be very slow.
+
+For Mixamo, start from a **single full-body character reference in a neutral A-pose or T-pose**. Keep arms and legs visibly separated from the torso, and show the hands, feet, and joints. Image-to-3D produces an unrigged mesh: CharaStudio's Blender FBX export converts the model but does not create a skeleton. Inspect the mesh, export FBX, then upload it to Mixamo's Auto-Rigger. See [docs/MIXAMO-PIPELINE.md](docs/MIXAMO-PIPELINE.md).
+
