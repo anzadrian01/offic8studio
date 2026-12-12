@@ -34,7 +34,7 @@ fn find_blender(requested: Option<String>) -> Result<PathBuf, String> {
             }
         }
     }
-    Err("Blender is not installed or could not be detected. Install the free Blender desktop application, then set its blender.exe path in CharaStudio Settings → External tools.".into())
+    Err("Blender is not installed or could not be detected. Install the free Blender desktop application, then set its blender.exe path in OFFIC8 Studio Settings → External tools.".into())
 }
 
 #[command]
@@ -51,7 +51,7 @@ pub fn blender_convert_glb_to_fbx(glb_base64: String, output_name: String, blend
     let glb = STANDARD.decode(glb_base64).map_err(|e| format!("Invalid GLB data: {e}"))?;
     if glb.is_empty() || glb.len() > 250 * 1024 * 1024 { return Err("GLB input is empty or exceeds the 250 MB conversion limit.".into()); }
     let stamp = SystemTime::now().duration_since(UNIX_EPOCH).map_err(|e| e.to_string())?.as_millis();
-    let work = std::env::temp_dir().join(format!("charastudio-fbx-{}-{stamp}", std::process::id()));
+    let work = std::env::temp_dir().join(format!("offic8studio-fbx-{}-{stamp}", std::process::id()));
     fs::create_dir_all(&work).map_err(|e| format!("Could not create conversion folder: {e}"))?;
     let input = work.join("source.glb");
     let output = work.join("converted.fbx");
