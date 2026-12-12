@@ -17,8 +17,9 @@ async function fileToBase64(file: File): Promise<string> {
 export function ImageTo3D({ onNotice, onImport }: { onNotice: (message: string) => void; onImport: (file: File) => void }) {
   const [enginePath, setEnginePath] = useState('');
   const [modlyReady, setModlyReady] = useState(false);
-  const [modlyModel, setModlyModel] = useState('sf3d');
+  const [modlyModel, setModlyModel] = useState('hunyuan3d-mini');
   const [modlyBusy, setModlyBusy] = useState(false);
+  const [modlyLaunching, setModlyLaunching] = useState(false);
   const [modlyMessage, setModlyMessage] = useState('Optional local Modly service is not connected.');
   const [engineError, setEngineError] = useState('');
   const [provider, setProvider] = useState('auto');
@@ -56,6 +57,13 @@ export function ImageTo3D({ onNotice, onImport }: { onNotice: (message: string) 
     }
   }
 
+  async function launchModly() {
+    setModlyLaunching(true);
+    try { const message = await invoke<string>('modly_start'); setModlyMessage(message); await detectModly(); }
+    catch (e) { setModlyMessage(String(e)); }
+    finally { setModlyLaunching(false); }
+  }
+
   async function generateWithModly() {
     if (!file) { setModlyMessage('Choose a full-body character reference image first.'); return; }
     if (file.size > 15 * 1024 * 1024) { setModlyMessage('Image must be 15 MB or smaller.'); return; }
@@ -66,7 +74,7 @@ export function ImageTo3D({ onNotice, onImport }: { onNotice: (message: string) 
       setModlyMessage('Generating locally in Modly. This can take several minutes; keep both apps open.');
       const outputPath = await invoke<string>('modly_generate', { imageBase64, imageMime: file.type, modelId: modlyModel });
       const response = await fetch(convertFileSrc(outputPath));
-      if (!response.ok) throw new Error('Modly generated the GLB, but CharaStudio could not load it.');
+      if (!response.ok) throw new Error('Modly generated the GLB, but OFFIC8 Studio could not load it.');
       const blob = await response.blob();
       const generated = new File([blob], outputPath.split(/[\\/]/).pop() || 'Mixamo-Character.glb', { type: 'model/gltf-binary' });
       onImport(generated);
@@ -180,9 +188,10 @@ export function ImageTo3D({ onNotice, onImport }: { onNotice: (message: string) 
         <div className="detail-row"><span>Modly service</span><b>{modlyReady ? 'Connected' : 'Not running'}</b></div>
         <p className="muted">{modlyMessage}</p>
         <label className="field-label">Modly model ID</label>
-        <input value={modlyModel} onChange={e=>setModlyModel(e.target.value)} placeholder="sf3d"/>
+        <input value={modlyModel} onChange={e=>setModlyModel(e.target.value)} placeholder="hunyuan3d-mini"/>
         <div style={{display:'flex',gap:8,flexWrap:'wrap',marginTop:10}}>
-          <button className="btn outline" onClick={()=>void detectModly()}><RefreshCw size={14}/> Check Modly connection</button>
+          <button className="btn outline" disabled={modlyLaunching} onClick={()=>void launchModly()}><RefreshCw size={14}/> {modlyLaunching ? "Starting Modly…" : "Launch / connect Modly"}</button>
+          <button className="btn outline" onClick={()=>void detectModly()}>Refresh status</button>
           <a className="btn outline" href="https://github.com/lightningpixel/modly/releases/latest" target="_blank" rel="noreferrer">Get Modly</a>
         </div>
         <button className="btn primary full" style={{marginTop:12}} disabled={!modlyReady||modlyBusy||!file||!modlyModel.trim()} onClick={()=>void generateWithModly()}>
