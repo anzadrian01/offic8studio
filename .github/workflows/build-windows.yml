@@ -54,7 +54,7 @@ jobs:
           python make_icon.py
 
       - name: Install frontend dependencies
-        run: npm ci
+        run: npm install
 
       - name: Build OFFIC8 Studio installers
         run: npm run tauri build -- --bundles nsis,msi
