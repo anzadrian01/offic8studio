@@ -7,6 +7,7 @@ export function ImageTo3D({ onNotice }: { onNotice: (message: string) => void })
   const [secretId,setSecretId]=useState('');
   const [secretKey,setSecretKey]=useState('');
   const [configured,setConfigured]=useState(false);
+  const [credentialError,setCredentialError]=useState('');
   const [file,setFile]=useState<File|null>(null);
   const [format,setFormat]=useState('GLB');
   const [pbr,setPbr]=useState(true);
@@ -21,11 +22,11 @@ export function ImageTo3D({ onNotice }: { onNotice: (message: string) => void })
       await invoke('hunyuan_save_credentials',{secretId,secretKey});
       const verified=await invoke<boolean>('hunyuan_credential_status');
       if(!verified) throw new Error('Windows Credential Manager did not return both saved credentials. Please try saving again.');
-      setConfigured(true);setSecretId('');setSecretKey('');
+      setConfigured(true);setCredentialError('');setSecretId('');setSecretKey('');
       setMessage('Credentials saved and verified in Windows Credential Manager.');
       onNotice('Tencent Hunyuan3D credentials saved and verified securely.');
     }
-    catch(e){setConfigured(false);setMessage(String(e));onNotice('Tencent credential save/verification failed.')}
+    catch(e){const detail=String(e);setConfigured(false);setCredentialError(detail);setMessage('Credential save failed. See the message beside the Save button.');onNotice('Tencent credential save/verification failed.')}
     finally{setBusy(false)}
   }
   async function generate(){
@@ -60,6 +61,8 @@ export function ImageTo3D({ onNotice }: { onNotice: (message: string) => void })
         <label className="field-label">SecretId</label><input value={secretId} onChange={e=>setSecretId(e.target.value)} placeholder="Tencent Cloud SecretId" autoComplete="off"/>
         <label className="field-label">SecretKey</label><input type="password" value={secretKey} onChange={e=>setSecretKey(e.target.value)} placeholder="Tencent Cloud SecretKey" autoComplete="new-password"/>
         <button className="btn primary" disabled={busy||!secretId.trim()||!secretKey.trim()} onClick={()=>void saveCredentials()}>Save credentials securely</button>
+        {credentialError&&<div role="alert" className="credential-error" style={{marginTop:12,padding:12,border:'1px solid #d66',borderRadius:8,whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}><b>Credential save error</b><p>{credentialError}</p></div>}
+        {!credentialError&&configured&&<p role="status" className="muted">Credentials saved and verified locally.</p>}
         <p className="muted">Your Tencent account must have Hunyuan 3D service activated and the required API permissions.</p>
       </section>
       <section className="panel-card"><h3>Generate a 3D model</h3>
