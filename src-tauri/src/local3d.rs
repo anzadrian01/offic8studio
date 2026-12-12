@@ -3,7 +3,7 @@ use std::{fs, path::PathBuf, process::Command, time::{SystemTime, UNIX_EPOCH}};
 use tauri::{command, AppHandle, Manager};
 
 fn find_modelado_cli() -> Option<PathBuf> {
-    if let Ok(path) = std::env::var("CHARASTUDIO_MODELADO_CLI") {
+    if let Ok(path) = std::env::var("OFFIC8_MODELADO_CLI").or_else(|_| std::env::var("CHARASTUDIO_MODELADO_CLI")) {
         let p = PathBuf::from(path);
         if p.is_file() { return Some(p); }
     }
@@ -27,7 +27,7 @@ fn find_modelado_cli() -> Option<PathBuf> {
 pub fn local3d_engine_status() -> Result<String, String> {
     find_modelado_cli()
         .map(|p| p.to_string_lossy().to_string())
-        .ok_or_else(|| "Local engine not found. Install Modelado (free, local, AMD DirectML/CPU) and restart CharaStudio. Or set CHARASTUDIO_MODELADO_CLI to modelado-cli.exe.".into())
+        .ok_or_else(|| "Local engine not found. Install Modelado (free, local, AMD DirectML/CPU) and restart OFFIC8 Studio. Or set OFFIC8_MODELADO_CLI to modelado-cli.exe.".into())
 }
 
 #[command]
@@ -42,13 +42,13 @@ pub async fn local3d_generate(app: AppHandle, image_base64: String, image_mime: 
     }
     let bytes = base64::engine::general_purpose::STANDARD.decode(image_base64)
         .map_err(|e| format!("Invalid image data: {e}"))?;
-    let data_dir = app.path().app_data_dir().map_err(|e| format!("Cannot access CharaStudio data folder: {e}"))?
+    let data_dir = app.path().app_data_dir().map_err(|e| format!("Cannot access OFFIC8 Studio data folder: {e}"))?
         .join("image-to-3d");
     fs::create_dir_all(&data_dir).map_err(|e| format!("Cannot create local generation folder: {e}"))?;
     let stamp = SystemTime::now().duration_since(UNIX_EPOCH).map_err(|e| e.to_string())?.as_millis();
     let extension = match image_mime.as_deref().unwrap_or("image/png") { "image/jpeg" => "jpg", "image/webp" => "webp", _ => "png" };
     let input = data_dir.join(format!("reference-{stamp}.{extension}"));
-    let output = data_dir.join(format!("charastudio-{stamp}.glb"));
+    let output = data_dir.join(format!("offic8studio-{stamp}.glb"));
     fs::write(&input, bytes).map_err(|e| format!("Cannot save reference image locally: {e}"))?;
 
     let result = tauri::async_runtime::spawn_blocking(move || {
