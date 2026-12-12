@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Image } from 'lucide-react';
 import { invoke } from '@tauri-apps/api/core';
 
 type JobResponse = { Response?: Record<string, any> };
