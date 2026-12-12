@@ -35,7 +35,7 @@ pub async fn modly_generate(
         return Err("Choose a non-empty reference image under approximately 15 MB.".into());
     }
     let model_id = model_id.trim().to_string();
-    if model_id.is_empty() || model_id.len() > 120 || model_id.contains(['\\', '/', '\\n']) {
+    if model_id.is_empty() || model_id.len() > 120 || model_id.contains('/') || model_id.contains('\\\\') || model_id.contains('\\n') {
         return Err("Enter a valid Modly model ID.".into());
     }
     let bytes = base64::engine::general_purpose::STANDARD.decode(image_base64)
