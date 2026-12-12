@@ -12,7 +12,7 @@ const VERSION: &str = "2023-09-01";
 const REGION: &str = "ap-guangzhou";
 
 fn credential_entry(name: &str) -> Result<Entry, String> {
-    Entry::new("CharaStudio", name).map_err(|e| format!("Windows credential store: {e}"))
+    Entry::new("OFFIC8 Studio", name).map_err(|e| format!("Windows credential store: {e}"))
 }
 
 #[command]
