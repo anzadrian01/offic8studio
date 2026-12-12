@@ -1,1 +1,1 @@
-fn main() { charastudio_lib::run() }
+fn main() { offic8_studio_lib::run() }
