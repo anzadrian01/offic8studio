@@ -98,12 +98,12 @@ export function ImageTo3D({ onNotice, onImport }: { onNotice: (message: string) 
     setLocalBusy(true); setLocalOutput(''); setLocalMessage('Preparing the image for local processing…');
     try {
       const imageBase64 = await fileToBase64(file);
-      setLocalMessage('Generating locally. This may take a while on this PC; keep CharaStudio open.');
+      setLocalMessage('Generating locally. This may take a while on this PC; keep OFFIC8 Studio open.');
       const outputPath = await invoke<string>('local3d_generate', { imageBase64, imageMime: file.type, provider });
       setLocalOutput(outputPath);
-      setLocalMessage('Local generation complete. Loading the GLB into the CharaStudio workspace…');
+      setLocalMessage('Local generation complete. Loading the GLB into the OFFIC8 Studio workspace…');
       const response = await fetch(convertFileSrc(outputPath));
-      if (!response.ok) throw new Error('Generated GLB was saved, but CharaStudio could not read it for preview.');
+      if (!response.ok) throw new Error('Generated GLB was saved, but OFFIC8 Studio could not read it for preview.');
       const blob = await response.blob();
       const generated = new File([blob], outputPath.split(/[\\/]/).pop() || 'Generated-Character.glb', { type: 'model/gltf-binary' });
       onImport(generated);
@@ -158,7 +158,7 @@ export function ImageTo3D({ onNotice, onImport }: { onNotice: (message: string) 
         <h3><Cpu size={18}/> Local generation · Free</h3>
         <div className="detail-row"><span>Local engine</span><b>{enginePath?'Detected':'Not installed'}</b></div>
         {enginePath ? <p className="muted"><CheckCircle2 size={14}/> {enginePath}</p> : <div className="credential-error" style={{padding:12,borderRadius:8,whiteSpace:'pre-wrap'}}><AlertTriangle size={16}/> {engineError}</div>}
-        <p className="muted">CharaStudio uses Modelado's local TripoSR pipeline through DirectML on compatible AMD GPUs, with CPU fallback. The first run downloads the model files (about 1 GB on the standard GPU path). Open Modelado once and accept its model licence terms if prompted. Your photo is processed locally.</p>
+        <p className="muted">OFFIC8 Studio uses Modelado's local TripoSR pipeline through DirectML on compatible AMD GPUs, with CPU fallback. The first run downloads the model files (about 1 GB on the standard GPU path). Open Modelado once and accept its model licence terms if prompted. Your photo is processed locally.</p>
         <div className="detail-row"><span>Compute mode</span><b>Automatic (AMD GPU → CPU fallback)</b></div>
         <label className="field-label">Compute preference</label>
         <select value={provider} onChange={e=>setProvider(e.target.value)}>
@@ -204,7 +204,7 @@ export function ImageTo3D({ onNotice, onImport }: { onNotice: (message: string) 
         <p className="muted">For the best auto-rig result, use a single full-body front view in a neutral A-pose or T-pose, with both arms and legs clearly separated from the torso, hands and feet visible, and a plain background. Avoid props, capes, crossed limbs, and cropped joints.</p>
         <div className="detail-row"><span>Generation output</span><b>Unrigged GLB mesh</b></div>
         <div className="detail-row"><span>Next step</span><b>Blender FBX → Mixamo Auto-Rigger</b></div>
-        <p className="muted">Image-to-3D cannot guarantee a Mixamo-compatible mesh. Check for fused limbs, missing fingers, holes, and hidden geometry before uploading. Mixamo performs the skeleton creation; CharaStudio's FBX export only converts the mesh and does not rig it.</p>
+        <p className="muted">Image-to-3D cannot guarantee a Mixamo-compatible mesh. Check for fused limbs, missing fingers, holes, and hidden geometry before uploading. Mixamo performs the skeleton creation; OFFIC8 Studio's FBX export only converts the mesh and does not rig it.</p>
       </section>
       <section className="panel-card">
         <h3><Cloud size={18}/> Optional paid cloud provider</h3>
