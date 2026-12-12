@@ -46,7 +46,8 @@ pub async fn local3d_generate(app: AppHandle, image_base64: String, image_mime: 
         .join("image-to-3d");
     fs::create_dir_all(&data_dir).map_err(|e| format!("Cannot create local generation folder: {e}"))?;
     let stamp = SystemTime::now().duration_since(UNIX_EPOCH).map_err(|e| e.to_string())?.as_millis();
-    let extension = match image_mime.as_deref().unwrap_or("image/png") { "image/jpeg" => "jpg", "image/webp" => "webp", _ => "png" };\n    let input = data_dir.join(format!("reference-{stamp}.{extension}"));
+    let extension = match image_mime.as_deref().unwrap_or("image/png") { "image/jpeg" => "jpg", "image/webp" => "webp", _ => "png" };
+    let input = data_dir.join(format!("reference-{stamp}.{extension}"));
     let output = data_dir.join(format!("charastudio-{stamp}.glb"));
     fs::write(&input, bytes).map_err(|e| format!("Cannot save reference image locally: {e}"))?;
 
