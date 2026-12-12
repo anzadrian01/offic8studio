@@ -17,8 +17,15 @@ export function ImageTo3D({ onNotice }: { onNotice: (message: string) => void })
   useEffect(()=>{void invoke<boolean>('hunyuan_credential_status').then(setConfigured).catch(()=>setConfigured(false))},[]);
   async function saveCredentials(){
     setBusy(true);
-    try{await invoke('hunyuan_save_credentials',{secretId,secretKey});setConfigured(true);setSecretId('');setSecretKey('');setMessage('Credentials saved in Windows Credential Manager.');onNotice('Tencent Hunyuan3D credentials saved securely.')}
-    catch(e){setMessage(String(e));onNotice('Could not save Tencent credentials.')}
+    try{
+      await invoke('hunyuan_save_credentials',{secretId,secretKey});
+      const verified=await invoke<boolean>('hunyuan_credential_status');
+      if(!verified) throw new Error('Windows Credential Manager did not return both saved credentials. Please try saving again.');
+      setConfigured(true);setSecretId('');setSecretKey('');
+      setMessage('Credentials saved and verified in Windows Credential Manager.');
+      onNotice('Tencent Hunyuan3D credentials saved and verified securely.');
+    }
+    catch(e){setConfigured(false);setMessage(String(e));onNotice('Tencent credential save/verification failed.')}
     finally{setBusy(false)}
   }
   async function generate(){
