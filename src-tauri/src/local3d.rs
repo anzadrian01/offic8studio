@@ -35,7 +35,7 @@ pub async fn local3d_generate(app: AppHandle, image_base64: String, image_mime: 
     if image_base64.is_empty() || image_base64.len() > 16_000_000 {
         return Err("Choose a non-empty image under approximately 12 MB.".into());
     }
-    let engine = find_modelado_cli().ok_or_else(|| "Local engine not found. Install Modelado and restart CharaStudio.".to_string())?;
+    let engine = find_modelado_cli().ok_or_else(|| "Local engine not found. Install Modelado and restart OFFIC8 Studio.".to_string())?;
     let provider = provider.unwrap_or_else(|| "auto".into()).to_lowercase();
     if !["auto", "dml", "cpu"].contains(&provider.as_str()) {
         return Err("Provider must be auto, dml, or cpu.".into());
