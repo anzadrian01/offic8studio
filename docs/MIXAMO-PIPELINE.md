@@ -2,7 +2,7 @@
 
 ## Target output
 
-The target is a full-body, unrigged humanoid mesh that can be submitted to Mixamo's Auto-Rigger. CharaStudio generates/imports the mesh and exports FBX through the locally installed Blender executable. Mixamo creates the skeleton and skin weights after upload.
+The target is a full-body, unrigged humanoid mesh that can be submitted to Mixamo's Auto-Rigger. OFFIC8 Studio generates/imports the mesh and exports FBX through the locally installed Blender executable. Mixamo creates the skeleton and skin weights after upload.
 
 ## Reference image checklist
 
@@ -15,13 +15,13 @@ The target is a full-body, unrigged humanoid mesh that can be submitted to Mixam
 
 A single image cannot reveal the back or hidden surfaces. The generator estimates those areas, so inspect the rear and underside before exporting.
 
-## CharaStudio workflow
+## OFFIC8 Studio workflow
 
 1. Start Modly on the same Windows PC.
-2. Open CharaStudio → Image to 3D.
+2. Open OFFIC8 Studio → Image to 3D.
 3. Choose the full-body reference image and check the local Modly connection.
-4. Enter an installed Modly model ID and generate. The default field value is `sf3d`; change it if your Modly installation uses a different ID.
-5. Inspect the generated GLB in the CharaStudio viewport. Look for missing/fused limbs, holes, floating fragments, severe asymmetry, and missing hands or feet.
+4. Enter an installed Modly model ID and generate. The Hunyuan3D 2 Mini extension ID is `hunyuan3d-mini`; choose another installed model ID when needed.
+5. Inspect the generated GLB in the OFFIC8 Studio viewport. Look for missing/fused limbs, holes, floating fragments, severe asymmetry, and missing hands or feet.
 6. Export as FBX using the configured Blender executable.
 7. Upload the FBX to Mixamo Auto-Rigger and place the requested joint markers carefully.
 
