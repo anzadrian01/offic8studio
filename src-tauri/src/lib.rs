@@ -1,5 +1,6 @@
 mod hunyuan;
 mod local3d;
+mod blender;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -13,7 +14,9 @@ pub fn run() {
             hunyuan::hunyuan_submit_image,
             hunyuan::hunyuan_query_job,
             local3d::local3d_engine_status,
-            local3d::local3d_generate
+            local3d::local3d_generate,
+            blender::blender_status,
+            blender::blender_convert_glb_to_fbx
         ])
         .run(tauri::generate_context!())
         .expect("error while running CharaStudio");
