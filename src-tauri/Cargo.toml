@@ -23,4 +23,4 @@ reqwest = { version = "0.12", default-features = false, features = ["json", "rus
 keyring = { version = "3", features = ["windows-native", "apple-native", "sync-secret-service"] }
 hmac = "0.12"
 sha2 = "0.10"
-hex = "0.4"
+hex = "0.4"\nbase64 = "0.22"
