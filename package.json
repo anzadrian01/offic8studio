@@ -1,5 +1,5 @@
 {
-  "name": "charastudio-desktop",
+  "name": "offic8-studio",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -26,6 +26,6 @@
     "typescript": "~5.7.2",
     "vite": "^6.0.7"
   },
-  "description": "Local 3D character creation, animation, and AI-assisted workspace.",
-  "author": "Jhaim’s Cafe & Business Solutions · OFFIC8"
+  "description": "OFFIC8 Studio — local AI-powered 3D character creation and animation workspace.",
+  "author": "OFFIC8"
 }
