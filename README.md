@@ -1,48 +1,72 @@
 # CharaStudio Desktop
 
-An independent, local-first character creation studio inspired by modern AI-assisted 3D character workflows. This project does **not** include Charakuru source code, assets, character kits, or proprietary content.
+**CharaStudio** is an independent, local-first 3D character workspace built with React, TypeScript, Three.js, and Tauri 2.
 
-## Current preview
-- Tauri 2 + React + TypeScript desktop shell.
-- Three.js viewport with a neutral procedural placeholder mannequin.
-- Import and preview `.vrm`, `.glb`, and `.gltf` files.
-- VRM runtime detection through `@pixiv/three-vrm`.
-- Project metadata export (`.charastudio.json`), local reference-image selection, expression presets, and AI provider configuration UI.
-- No cloud account required for the local workspace.
+**Brand:** Jhaim’s Cafe & Business Solutions  
+**Technology & development:** OFFIC8
+
+## Current workspace capabilities
+
+- Interactive Three.js viewport with orbit, zoom, framing, configurable background, and floor grid.
+- Import VRM, GLB, glTF, FBX, and OBJ assets.
+- Drag and drop supported 3D files into the viewport.
+- VRM expression presets, expression intensity, and automatic blinking where the VRM provides compatible expressions.
+- Procedural idle, walk, run, wave, talk, and turn previews; generic imported rigs receive basic node-name-based motion where matching bones exist.
+- Import animation clips from GLB, glTF, and FBX; play, pause, loop, change speed, and scrub the timeline.
+- Export the current scene as standard GLB or OBJ.
+- Export GLB with available animation clips when supported by the source asset.
+- Rig pose controls for detected humanoid bones or skeleton nodes.
+- Per-mesh material targeting with tint, roughness, and metalness adjustments.
+- Reference image preview.
+- AI text assistant using configured OpenAI-compatible, Anthropic, Gemini, or Ollama endpoints. It provides guidance and does not directly edit the model.
+- PNG viewport screenshot.
+- Undo history for supported character settings.
+- Local automatic recovery and `.charastudio.json` project settings backup/restore.
+- Local-first operation; cloud services are not required for the 3D viewport.
+
+## Important limitations
+
+- This is an active development build. Features should be tested against real models and animation assets.
+- Animation clips work best when track names and skeleton hierarchy match the loaded character. Automatic retargeting is not implemented.
+- FBX import uses Three.js FBXLoader. FBX export requires a future Blender integration.
+- OBJ does not preserve skeletons, animation, or all material/texture data.
+- Standard GLB export does not preserve VRM-specific metadata; it is not a VRM export.
+- Pose controls rotate existing bones; they do not create a skeleton, skin weights, or rigging.
+- Material editing is limited to supported material properties.
+- Project backups contain settings and edit state, not the source model binary. Keep the original model file and re-import it when restoring a project elsewhere.
+- Reference image markup, direct image-to-model editing, and AI mesh generation are not implemented.
+- API calls are made directly from the frontend in this development build. Browser CORS, provider policy, and key handling may limit use. Do not use production secrets in an untrusted build. Secure OS keychain storage and a native provider proxy are future hardening tasks.
+- Blender path setting is a placeholder until native conversion integration is completed.
 
 ## Windows prerequisites
-1. Install Node.js 20+.
-2. Install Rust stable using rustup.
-3. Install Microsoft C++ Build Tools (Desktop development with C++).
-4. Install the WebView2 runtime (normally present on Windows 10/11).
 
-## Run in development
+1. Node.js 20 or later.
+2. Rust stable via rustup.
+3. Microsoft C++ Build Tools (Desktop development with C++).
+4. WebView2 runtime.
+
+## Development
+
 ```powershell
 npm install
 npm run tauri dev
 ```
 
-## Build Windows installer
+## Frontend build
+
+```powershell
+npm run build
+```
+
+## Windows installer
+
 ```powershell
 npm install
 npm run tauri build
 ```
+
 Installer output is written under `src-tauri/target/release/bundle/`.
 
-## Roadmap / modules not yet implemented
-This repository is an initial application foundation, not a claim that every advanced feature is complete:
-- Character generation provider adapters (image and 3D generation).
-- Rig editor: humanoid bone mapping, skin weights, rest-pose editing and validation.
-- VRM expression controller and live blink/gaze control.
-- Motion timeline, retargeting and animation clip library.
-- Annotation canvas for reference images.
-- AI agent tool loop with explicit preview/approval before applying edits.
-- Secure API-key storage via Windows Credential Manager / OS keychain.
-- Native project database, autosave, backup and recovery.
-- VRM export pipeline and automated packaging tests.
+## Project safety
 
-## Security
-The current preview stores provider settings in React session state only. It does not send prompts or API keys to a provider. Do not paste production secrets into this preview. Secure OS credential storage and explicit provider execution must be implemented before live AI calls are enabled.
-
-## License
-Original project scaffolding and UI code. Third-party dependencies retain their own licenses. This project is not affiliated with or endorsed by the creators of Charakuru.
+This repository is an independent implementation. It does not include Charakuru source code, proprietary assets, character kits, or third-party copyrighted content. Third-party dependencies retain their own licenses.
