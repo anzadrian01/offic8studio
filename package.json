@@ -24,5 +24,7 @@
     "@vitejs/plugin-react": "^4.3.4",
     "typescript": "~5.7.2",
     "vite": "^6.0.7"
-  }
+  },
+  "description": "Local 3D character creation, animation, and AI-assisted workspace.",
+  "author": "Jhaim’s Cafe & Business Solutions · OFFIC8"
 }
