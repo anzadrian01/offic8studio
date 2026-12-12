@@ -19,8 +19,9 @@ pub fn run() {
             blender::blender_status,
             blender::blender_convert_glb_to_fbx,
             modly::modly_status,
+            modly::modly_start,
             modly::modly_generate
         ])
         .run(tauri::generate_context!())
-        .expect("error while running CharaStudio");
+        .expect("error while running OFFIC8 Studio");
 }
