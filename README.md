@@ -1,81 +1,69 @@
-# CharaStudio Desktop
+# OFFIC8 Studio
 
-**CharaStudio** is an independent, local-first 3D character workspace built with React, TypeScript, Three.js, and Tauri 2.
+**OFFIC8 Studio** is a local-first desktop workspace for 3D character creation, AI-assisted image-to-3D generation, mesh inspection, Blender export, and Mixamo preparation.
 
-**Brand:** Jhaim’s Cafe & Business Solutions  
-**Technology & development:** OFFIC8
+Built with React, TypeScript, Three.js, and Tauri 2.
 
-## Current workspace capabilities
+## Features
 
-- Interactive Three.js viewport with orbit, zoom, framing, configurable background, and floor grid.
-- Import VRM, GLB, glTF, FBX, and OBJ assets.
-- Drag and drop supported 3D files into the viewport.
-- VRM expression presets, expression intensity, and automatic blinking where the VRM provides compatible expressions.
-- Procedural idle, walk, run, wave, talk, and turn previews; generic imported rigs receive basic node-name-based motion where matching bones exist.
-- Import animation clips from GLB, glTF, and FBX; play, pause, loop, change speed, and scrub the timeline.
-- Export the current scene as standard GLB or OBJ.
-- Export GLB with available animation clips when supported by the source asset.
-- Rig pose controls for detected humanoid bones or skeleton nodes.
-- Per-mesh material targeting with tint, roughness, and metalness adjustments.
-- Reference image preview.
-- AI text assistant using configured OpenAI-compatible, Anthropic, Gemini, or Ollama endpoints. It provides guidance and does not directly edit the model.
-- PNG viewport screenshot.
-- Undo history for supported character settings.
-- Local automatic recovery and `.charastudio.json` project settings backup/restore.
-- Local-first operation; cloud services are not required for the 3D viewport.
+- Interactive Three.js character viewport.
+- Import VRM, GLB, glTF, FBX, and OBJ.
+- Character pose, expressions, motion previews, and material controls.
+- Local image-to-3D through Modelado where installed.
+- Local Modly integration for installed generation models, including Hunyuan3D 2 Mini.
+- Modly launch and connection detection, including discovery of its dynamically assigned API port from the Windows user profile.
+- Blender integration for GLB-to-FBX conversion.
+- Mixamo preparation guidance and export workflow.
+- Local project settings and workspace.
+- Optional Tencent cloud generation remains separate and is not required for local generation.
 
-## Important limitations
+## Modly engine
 
-- This is an active development build. Features should be tested against real models and animation assets.
-- Animation clips work best when track names and skeleton hierarchy match the loaded character. Automatic retargeting is not implemented.
-- FBX import uses Three.js FBXLoader. FBX export requires a future Blender integration.
-- OBJ does not preserve skeletons, animation, or all material/texture data.
-- Standard GLB export does not preserve VRM-specific metadata; it is not a VRM export.
-- Pose controls rotate existing bones; they do not create a skeleton, skin weights, or rigging.
-- Material editing is limited to supported material properties.
-- Project backups contain settings and edit state, not the source model binary. Keep the original model file and re-import it when restoring a project elsewhere.
-- Reference image markup, direct image-to-model editing, and AI mesh generation are not implemented.
-- API calls are made directly from the frontend in this development build. Browser CORS, provider policy, and key handling may limit use. Do not use production secrets in an untrusted build. Secure OS keychain storage and a native provider proxy are future hardening tasks.
-- Blender path setting is a placeholder until native conversion integration is completed.
+OFFIC8 Studio connects to the locally installed Modly desktop app through its loopback API. It can launch the standard Windows installation at `C:\Program Files\Modly\Modly.exe`, a colocated `engines\modly\Modly.exe`, or a path provided in `OFFIC8_MODLY_EXE`.
 
-## Windows prerequisites
+Modly writes its active API port to `%APPDATA%\Modly\api-port`; OFFIC8 Studio reads that file rather than assuming port 8765. Generation runs locally on the machine.
 
-1. Node.js 20 or later.
-2. Rust stable via rustup.
-3. Microsoft C++ Build Tools (Desktop development with C++).
-4. WebView2 runtime.
+**Modly is currently a separately installed engine, not bundled into the OFFIC8 Studio installer.** Its runtime, Python environments, extensions, and model weights have their own dependencies and licensing. The installer does not silently duplicate existing Hunyuan3D downloads. This separation keeps the OFFIC8 Studio installer manageable and avoids breaking an existing Modly setup. A later portable-engine package can include a supported Modly distribution and a user-selected model store after redistribution and runtime testing.
 
-## Development
+For the Hunyuan3D 2 Mini extension, the model ID is `hunyuan3d-mini`. The app defaults to this ID; choose another ID if using a different installed model.
+
+## Windows installer
+
+Every push to `main` and manual workflow dispatch builds Windows NSIS (`.exe`) and MSI (`.msi`) installers through GitHub Actions.
+
+1. Open the repository's **Actions** tab.
+2. Select **OFFIC8 Studio Windows Installer**.
+3. Open the completed run.
+4. Download **OFFIC8-Studio-Windows-Installers** from Artifacts.
+
+The first CI build is an unsigned development installer. Windows SmartScreen may show an unknown-publisher warning. Code signing can be added later using an organization-owned certificate and protected GitHub secrets.
+
+## Build locally
+
+Requirements: Node.js 20+, Rust stable/MSVC, Microsoft C++ Build Tools, and WebView2 Runtime.
 
 ```powershell
 npm install
 npm run tauri dev
+npm run tauri build -- --bundles nsis,msi
 ```
 
-## Frontend build
+Installer files are written under `src-tauri/target/release/bundle/`.
 
-```powershell
-npm run build
-```
+## Mixamo workflow
 
-## Windows installer
+1. Use one full-body front-facing reference in a neutral A-pose or T-pose.
+2. Generate a mesh using an installed local model.
+3. Inspect the mesh for fused or missing limbs, holes, and detached fragments.
+4. Export FBX using Blender.
+5. Upload the FBX to Mixamo Auto-Rigger.
 
-```powershell
-npm install
-npm run tauri build
-```
+Image-to-3D output is an unrigged mesh. FBX conversion does not create a skeleton or skin weights; Mixamo performs auto-rigging. A single image cannot reveal hidden sides, so generated geometry must be inspected.
 
-Installer output is written under `src-tauri/target/release/bundle/`.
+See [docs/MIXAMO-PIPELINE.md](docs/MIXAMO-PIPELINE.md).
 
-## Project safety
+## Local data and privacy
 
-This repository is an independent implementation. It does not include Charakuru source code, proprietary assets, character kits, or third-party copyrighted content. Third-party dependencies retain their own licenses.
+Reference images sent to Modly are sent only to the Modly service on the same PC. OFFIC8 Studio's Modly bridge uses loopback HTTP. Optional cloud generation is a separate feature and should be used only when the user chooses it.
 
-## Character generation and Mixamo workflow
-
-CharaStudio can connect to a running local [Modly](https://github.com/lightningpixel/modly) desktop service at `http://127.0.0.1:8765`. Start Modly first, then open CharaStudio → Image to 3D and use **Check Modly connection**. The integration submits the reference image to Modly's local API, polls the generation job, downloads its GLB into CharaStudio's app data folder, and imports it into the viewport. No cloud endpoint is used by this bridge.
-
-The Modly model ID is configurable in the UI. The default is `sf3d`; select an installed model ID from your Modly setup if that ID is unavailable. Modly's GPU backend compatibility varies by model and driver; on older AMD cards such as the RX 580, CPU fallback may be necessary and can be very slow.
-
-For Mixamo, start from a **single full-body character reference in a neutral A-pose or T-pose**. Keep arms and legs visibly separated from the torso, and show the hands, feet, and joints. Image-to-3D produces an unrigged mesh: CharaStudio's Blender FBX export converts the model but does not create a skeleton. Inspect the mesh, export FBX, then upload it to Mixamo's Auto-Rigger. See [docs/MIXAMO-PIPELINE.md](docs/MIXAMO-PIPELINE.md).
-
+Do not commit API keys, Hugging Face tokens, model weights, generated character files, or private project data.
