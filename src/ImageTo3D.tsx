@@ -32,7 +32,7 @@ export function ImageTo3D({ onNotice }: { onNotice: (message: string) => void })
       const id=response.Response?.JobId;
       if(!id)throw new Error(JSON.stringify(response));
       setJobId(String(id));setResult(response);setMessage('Generation submitted. Tencent task ID: '+id);onNotice('Hunyuan3D generation submitted.');
-    }catch(e){setMessage(String(e));onNotice('Hunyuan3D request failed.')}
+    }catch(e){const detail=String(e);setMessage('Request failed: '+detail);onNotice('Hunyuan3D request failed: '+detail)}
     finally{setBusy(false)}
   }
   async function checkJob(){
