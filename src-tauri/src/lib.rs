@@ -1,4 +1,4 @@
-mod hunyuan;
+mod hunyuan;\nmod local3d;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
