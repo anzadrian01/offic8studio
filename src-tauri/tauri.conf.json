@@ -20,7 +20,13 @@
       }
     ],
     "security": {
-      "csp": null
+      "csp": null,
+      "assetProtocol": {
+        "enable": true,
+        "scope": [
+          "$APPDATA/**"
+        ]
+      }
     }
   },
   "bundle": {
@@ -35,4 +41,4 @@
     "copyright": "© 2026 Jhaim’s Cafe & Business Solutions. Technology & Development: OFFIC8.",
     "category": "GraphicsAndDesign"
   }
-}
+}\n
