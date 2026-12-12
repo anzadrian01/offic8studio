@@ -1,6 +1,5 @@
 use hmac::{Hmac, Mac};
 use keyring::Entry;
-use serde::Serialize;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -86,6 +85,13 @@ async fn signed_request(action: &str, payload: Value) -> Result<Value, String> {
     }
     if let Some(error) = data.pointer("/Response/Error") {
         return Err(format!("Tencent API error: {}", error));
+    }
+    if let Some(response) = data.get("Response") {
+        let code = response.get("ErrorCode").and_then(Value::as_str).unwrap_or("");
+        let message = response.get("ErrorMessage").and_then(Value::as_str).unwrap_or("");
+        if !code.is_empty() || !message.is_empty() {
+            return Err(format!("Tencent task error: {} — {}", code, message));
+        }
     }
     Ok(data)
 }
