@@ -24,6 +24,15 @@ pub fn hunyuan_save_credentials(secret_id: String, secret_key: String) -> Result
         .map_err(|e| format!("Could not save SecretId to Windows Credential Manager: {e}"))?;
     credential_entry("tencent-secret-key")?.set_password(secret_key.trim())
         .map_err(|e| format!("Could not save SecretKey to Windows Credential Manager: {e}"))?;
+
+    // Verify both values can be read back before reporting success to the UI.
+    let saved_id = credential_entry("tencent-secret-id")?.get_password()
+        .map_err(|e| format!("SecretId was written but could not be read back from Windows Credential Manager: {e}"))?;
+    let saved_key = credential_entry("tencent-secret-key")?.get_password()
+        .map_err(|e| format!("SecretKey was written but could not be read back from Windows Credential Manager: {e}"))?;
+    if saved_id != secret_id.trim() || saved_key != secret_key.trim() {
+        return Err("Windows Credential Manager returned values that do not match the saved Tencent credentials.".into());
+    }
     Ok(())
 }
 
@@ -46,9 +55,9 @@ fn hmac(key: &[u8], message: &[u8]) -> Vec<u8> {
 
 async fn signed_request(action: &str, payload: Value) -> Result<Value, String> {
     let secret_id = credential_entry("tencent-secret-id")?.get_password()
-        .map_err(|_| "Tencent credentials are not saved. Add them in Image-to-3D settings.".to_string())?;
+        .map_err(|e| format!("Cannot read Tencent SecretId from Windows Credential Manager: {e}. Re-enter and save the credentials in Image-to-3D settings."))?;
     let secret_key = credential_entry("tencent-secret-key")?.get_password()
-        .map_err(|_| "Tencent credentials are not saved. Add them in Image-to-3D settings.".to_string())?;
+        .map_err(|e| format!("Cannot read Tencent SecretKey from Windows Credential Manager: {e}. Re-enter and save the credentials in Image-to-3D settings."))?;
 
     let body = serde_json::to_string(&payload).map_err(|e| e.to_string())?;
     let timestamp = SystemTime::now().duration_since(UNIX_EPOCH)
