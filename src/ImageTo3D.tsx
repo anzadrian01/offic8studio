@@ -122,7 +122,7 @@ export function ImageTo3D({ onNotice, onImport }: { onNotice: (message: string) 
         </select>
         <div style={{display:'flex',gap:8,flexWrap:'wrap',marginTop:12}}>
           <button className="btn outline" onClick={()=>void detectEngine()}><RefreshCw size={14}/> Refresh engine detection</button>
-          <a className="btn outline" href={MODELADO_RELEASE} target="_blank" rel="noreferrer">Install free local engine</a>
+          <a className="btn outline" href="https://apps.microsoft.com/detail/9pb86ww5nrr2" target="_blank" rel="noreferrer">Install from Microsoft Store</a><a className="btn outline" href={MODELADO_RELEASE} target="_blank" rel="noreferrer">GitHub release</a>
         </div>
       </section>
       <section className="panel-card">
