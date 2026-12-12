@@ -144,7 +144,7 @@ export function ImageTo3D({ onNotice, onImport }: { onNotice: (message: string) 
   const cloudFiles=(response.ResultFile3Ds||response.ResultFile3D||[]) as Array<{Type?:string;Url?:string}>;
 
   return <div className="content-page">
-    <div className="page-head"><div><div className="eyebrow">LOCAL-FIRST · IMAGE RECONSTRUCTION</div><h1>Image to 3D</h1><p>Generate a 3D object on your own PC. Paid cloud generation is an optional fallback, never required.</p></div></div>
+    <div className="page-head"><div><div className="eyebrow">LOCAL-FIRST · CHARACTER MESH GENERATION</div><h1>Image to 3D</h1><p>Generate a full-body character mesh locally, then prepare it for Mixamo auto-rigging. Paid cloud generation is optional.</p></div></div>
     <div className="two-col">
       <section className="panel-card">
         <h3><Cpu size={18}/> Local generation · Free</h3>
@@ -166,7 +166,7 @@ export function ImageTo3D({ onNotice, onImport }: { onNotice: (message: string) 
       <section className="panel-card">
         <h3>Reference image</h3>
         <label className="field-label">JPG / PNG / WEBP · up to 12 MB</label>
-        <label className="upload-box"><Image size={22}/><b>{file?.name||'Choose reference image'}</b><small>{file?Math.round(file.size/1024)+' KB':'One complete object, centred, on a plain background'}</small><input type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>setFile(e.target.files?.[0]||null)}/></label>
+        <label className="upload-box"><Image size={22}/><b>{file?.name||'Choose reference image'}</b><small>{file?Math.round(file.size/1024)+' KB':'Full-body character, front view, A-pose or T-pose, plain background'}</small><input type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>setFile(e.target.files?.[0]||null)}/></label>
         <button className="btn primary full" disabled={localBusy||!enginePath||!file} onClick={()=>void generateLocal()}>{localBusy?'Generating locally…':'Generate locally · Free'}</button>
         <p className="muted">Output: GLB. A single image cannot reveal hidden sides, so the model's back and unseen details are AI-estimated.</p>
       </section>
