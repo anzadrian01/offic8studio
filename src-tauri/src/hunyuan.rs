@@ -12,7 +12,8 @@ const VERSION: &str = "2023-09-01";
 const REGION: &str = "ap-guangzhou";
 
 fn credential_entry(name: &str) -> Result<Entry, String> {
-    // Keep the legacy Windows Credential Manager service key so existing saved Tencent keys remain available after rebranding.\n    Entry::new("CharaStudio", name).map_err(|e| format!("Windows credential store: {e}"))
+    // Keep the legacy Windows Credential Manager service key so existing saved Tencent keys remain available after rebranding.
+    Entry::new("CharaStudio", name).map_err(|e| format!("Windows credential store: {e}"))
 }
 
 #[command]
