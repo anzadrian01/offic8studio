@@ -3,7 +3,7 @@ use std::{fs, path::PathBuf, process::Command, time::{SystemTime, UNIX_EPOCH}};
 use tauri::{command, AppHandle, Manager};
 
 fn find_modelado_cli() -> Option<PathBuf> {
-    if let Ok(path) = std::env::var("OFFIC8_MODELADO_CLI) {
+    if let Ok(path) = std::env::var("OFFIC8_MODELADO_CLI") {
         let p = PathBuf::from(path);
         if p.is_file() { return Some(p); }
     }
